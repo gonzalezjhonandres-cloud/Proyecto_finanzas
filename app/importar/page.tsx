@@ -40,7 +40,7 @@ export default function ImportarPage() {
         body: JSON.stringify({
           rawText: textoManual,
           declarados: {
-            cantidadMovimientos: textoManual.split('\n').filter(l => l.trim().length > 0).length,
+            cantidadMovimientos: textoManual.split('\n').filter((l: string) => l.trim().length > 0).length,
             totalIngresos: 0, // se calcularán abajo
             totalGastos: 0,
           },
@@ -115,10 +115,10 @@ export default function ImportarPage() {
     // En un caso real usaríamos pdf.js, pero para el simplicidad pediremos al usuario que copie el texto
     // Opcional: aquí podríamos intentar extraer texto, pero mantendremos simple:
     const reader = new FileReader();
-    reader.onload = async (e: any) => {
-      const contenido = e.target.result || '';
+    reader.onload = async (e: ProgressEvent<FileReader>) => {
+      const contenido: string = typeof e.target?.result === 'string' ? e.target.result : '';
       // Por simplicidad, dividimos en líneas (asumiendo formato compatible)
-      const lineas = contenido.split('\n').filter(l => l.trim().length > 0);
+      const lineas: string[] = contenido.split('\n').filter((l: string) => l.trim().length > 0);
       if (lineas.length === 0) {
         setResultado(prev => ({ ...prev, errores: ['El PDF parece no tener texto seleccionable'], cargando: false }));
         return;
@@ -126,7 +126,7 @@ export default function ImportarPage() {
 
       // Crear rawText en formato esperado: ID; fecha; descripción; valor
       // Usaremos un formato simple: generaremos IDs automáticos si no vienen en el PDF
-      const rawText = lineas.map((l, i) => `AUTO-${i + 1}; ${new Date().toISOString().split('T')[0]}; ${l}; 0`).join('\n');
+      const rawText = lineas.map((l: string, i: number) => `AUTO-${i + 1}; ${new Date().toISOString().split('T')[0]}; ${l}; 0`).join('\n');
 
       // Llenar cantidad declarada
       const cantidad = lineas.length;
@@ -281,7 +281,7 @@ export default function ImportarPage() {
 
             // Calculamos si todo cuadra basándonos en listos y pendientes
             const hayPendientes = resultado.pendientes.length > 0;
-            const listosConCategoria = resultado.listos.filter(m => m.categoria && m.categoria !== 'PENDIENTE');
+            const listosConCategoria = resultado.listos.filter((m: any) => m.categoria && m.categoria !== 'PENDIENTE');
 
             // Generar mensaje corto
             let mensajeResumen = '';
@@ -333,7 +333,7 @@ export default function ImportarPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {resultado.listos.map((m) => (
+                    {resultado.listos.map((m: any) => (
                       <tr key={m.id} style={{ fontSize: '0.85rem' }}>
                         <td>{m.id}</td>
                         <td>{m.fecha}</td>
@@ -390,9 +390,9 @@ export default function ImportarPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {resultado.pendientes.map((m) => {
+                    {resultado.pendientes.map((m: any) => {
                       // Determinar categorías disponibles basado en su tipo
-                      const categoriasDisponibles =
+                      const categoriasDisponibles: string[] =
                         m.tipo === 'INGRESO'
                           ? ['INGRESO']
                           : ['ESENCIALES', 'AHORRO_INVERSION', 'DISFRUTE', 'IMPREVISTOS'];
@@ -413,7 +413,7 @@ export default function ImportarPage() {
                               }}
                             >
                               <option value="PENDIENTE">-- Seleccionar --</option>
-                              {categoriasDisponibles.map((cat) => (
+                              {categoriasDisponibles.map((cat: string) => (
                                 <option key={cat} value={cat}>
                                   {cat}
                                 </option>
@@ -451,7 +451,7 @@ export default function ImportarPage() {
           {(() => {
             // Calcular estado real: ¿quedó algo por revisar? ¿todo cuadra?
             const pendientesSinCategorizar = resultado.pendientes.filter(
-              (m) => m.categoria === 'PENDIENTE' || m.estadoClasificacion === 'PENDIENTE'
+              (m: any) => m.categoria === 'PENDIENTE' || m.estadoClasificacion === 'PENDIENTE'
             );
 
             // En el modo simplificado, el botón está activo cuando:
@@ -468,9 +468,9 @@ export default function ImportarPage() {
                     const movimientosAGuardar = [
                       ...resultado.listos,
                       ...resultado.pendientes.filter(
-                        (m) => m.categoria && m.categoria !== 'PENDIENTE' && m.categoria !== 'PENDIENTE'
+                        (m: any) => m.categoria && m.categoria !== 'PENDIENTE'
                       ),
-                    ].map((m) => ({
+                    ].map((m: any) => ({
                       id: m.id,
                       fecha: m.fecha,
                       tipo: m.tipo,
